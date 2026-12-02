@@ -6,7 +6,7 @@ COPY . .
 # ca-certificates も一緒にインストールし、リポジトリの完全なURLを指定する
 RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates git python3 python3-pip python3-venv && \
-    git clone https://github.com /app/english-ai-app && \
+    git clone https://github.com/RobotLook01/english-ai-app && \
     rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p CompanyOrgSystem && \
