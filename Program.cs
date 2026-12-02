@@ -38,11 +38,33 @@ app.MapControllerRoute(
 // =============================================================
 app.MapReverseProxy();
 
+// =============================================================
+// 💡 4. URL・エンドポイントのマッピング（住所の登録）
+// =============================================================
 
-// --- 💡 最下部の app.Run(); （そのまま維持） ---
+// Fetch API（/Product/GetImage など）の動的ルートを開通させます
+app.MapControllers();
+
+// 🏠メニューバー「HOME」などの通常画面のルート規則
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// 🌟 /english/ で始まるリクエストをPython側へ転送する
+app.MapReverseProxy();
+
+
+// --- 💡 最下部：try と catch が必ずセットになっている必要があります ---
 try
 {
     Console.WriteLine("=== Webアプリケーションの起動を試みます ===");
     app.Run();
 }
-// （...以下そのまま...）
+catch (Exception ex)
+{
+    Console.WriteLine("==================================================");
+    Console.WriteLine($"🚨 アプリケーション起動中に致命的な例外が発生しました: {ex.Message}");
+    Console.WriteLine($"詳細なスタックトレース: {ex.StackTrace}");
+    Console.WriteLine("==================================================");
+    throw;
+}
