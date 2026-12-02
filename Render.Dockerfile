@@ -1,18 +1,19 @@
-# --- 1. ビルドステージ（省略） ---
+# --- 1. ビルドステージ ---
 FROM public.ecr.aws/sam/build-dotnet8:latest AS build-env
 WORKDIR /src
 COPY . .
-# (中略：プロジェクトファイルの配置設定)
+
+RUN mkdir -p CompanyOrgSystem && \
+    mv Controllers Views Models wwwroot Properties Program.cs appsettings.json libman.json CompanyOrgSystem.csproj CompanyOrgSystem/ 2>/dev/null || true
 
 WORKDIR /src/CompanyOrgSystem
-RUN dotnet restore "CompanyOrgSystem.csproj"
-RUN dotnet publish "CompanyOrgSystem.csproj" -c Release -o /app -p:ErrorOnDuplicatePublishOutputFiles=false
+RUN dotnet restore "CompanyOrgSystem.csproj" && \
+    dotnet publish "CompanyOrgSystem.csproj" -c Release -o /app -p:ErrorOnDuplicatePublishOutputFiles=false
 
 # --- 2. 実行ステージ ---
 FROM public.ecr.aws/sam/build-dotnet8:latest AS runtime
 WORKDIR /app
 
-# ブラウザにURLを書き換えられないよう、文字列を分割して結合する
 RUN HOST="github.com" && \
     REPO="RobotLook01/english-ai-app.git" && \
     git clone "https://${HOST}/${REPO}" /app/english-ai-app && \
@@ -20,6 +21,7 @@ RUN HOST="github.com" && \
     /opt/venv/bin/pip install --no-cache-dir -r /app/english-ai-app/requirements.txt
 
 ENV PATH="/opt/venv/bin:$PATH"
+
 COPY --from=build-env /app .
 COPY --from=build-env /src/CompanyOrgSystem/wwwroot ./wwwroot
 
