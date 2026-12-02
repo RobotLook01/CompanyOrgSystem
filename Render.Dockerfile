@@ -18,6 +18,7 @@ RUN HOST="github.com" && \
     REPO="RobotLook01/english-ai-app.git" && \
     git clone "https://${HOST}/${REPO}" /app/english-ai-app && \
     python3 -m venv /opt/venv && \
+    /opt/venv/bin/pip install --upgrade pip && \
     /opt/venv/bin/pip install --no-cache-dir -r /app/english-ai-app/requirements.txt
 
 ENV PATH="/opt/venv/bin:$PATH"
