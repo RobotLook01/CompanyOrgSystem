@@ -19,6 +19,7 @@ RUN dotnet publish "CompanyOrgSystem.csproj" -c Release -o /app -p:ErrorOnDuplic
 
 # --- 2. 実行ステージ（.NET 8 + Python 3） ---
 FROM ://microsoft.com AS runtime
+
 WORKDIR /app
 USER root
 
