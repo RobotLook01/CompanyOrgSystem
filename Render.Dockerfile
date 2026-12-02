@@ -3,8 +3,9 @@ WORKDIR /src
 
 COPY . .
 
-# ビルド中にGitHubから english-ai-app をクローンして配置
-RUN apt-get update && apt-get install -y --no-install-recommends git python3 python3-pip python3-venv && \
+# ca-certificates も一緒にインストールし、リポジトリの完全なURLを指定する
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates git python3 python3-pip python3-venv && \
     git clone https://github.com /app/english-ai-app && \
     rm -rf /var/lib/apt/lists/*
 
