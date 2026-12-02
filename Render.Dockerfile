@@ -1,4 +1,4 @@
-# --- 1. ビルドステージ（C#のビルド処理） ---
+# --- 1. ビルドステージ ---
 FROM public.ecr.aws/sam/build-dotnet8:latest AS build-env
 WORKDIR /src
 COPY . .
@@ -17,17 +17,11 @@ WORKDIR /src/CompanyOrgSystem
 RUN dotnet restore "CompanyOrgSystem.csproj"
 RUN dotnet publish "CompanyOrgSystem.csproj" -c Release -o /app -p:ErrorOnDuplicatePublishOutputFiles=false
 
-# --- 2. 実行ステージ（.NET 8 + Python 3） ---
-FROM ://microsoft.com AS runtime
-
+# --- 2. 実行ステージ（microsoft.com を使わず同じAWSイメージを使用） ---
+FROM public.ecr.aws/sam/build-dotnet8:latest AS runtime
 WORKDIR /app
-USER root
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        libgssapi-krb5-2 ca-certificates git python3 python3-pip python3-venv && \
-    rm -rf /var/lib/apt/lists/*
-
+# git で english-ai-app を取得し、最初から入っている Python3 で仮想環境を作成
 RUN git clone https://github.com /app/english-ai-app && \
     python3 -m venv /opt/venv && \
     /opt/venv/bin/pip install --no-cache-dir -r /app/english-ai-app/requirements.txt
