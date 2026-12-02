@@ -3,6 +3,11 @@ WORKDIR /src
 
 COPY . .
 
+# ビルド中にGitHubから english-ai-app をクローンして配置
+RUN apt-get update && apt-get install -y --no-install-recommends git python3 python3-pip python3-venv && \
+    git clone https://github.com /app/english-ai-app && \
+    rm -rf /var/lib/apt/lists/*
+
 RUN mkdir -p CompanyOrgSystem && \
     mv Controllers CompanyOrgSystem/ 2>/dev/null || true && \
     mv Views CompanyOrgSystem/ 2>/dev/null || true && \
