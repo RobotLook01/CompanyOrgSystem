@@ -35,7 +35,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 // -------------------------------------------------------------
-// 🌟【YARP設定】/english/ へのアクセスをPython側（ポート8000）へ転送する登録
+// 🌟【YARP設定】/english を削らずにそのまま Streamlit へ渡す
 // -------------------------------------------------------------
 builder.Services.AddReverseProxy()
     .LoadFromMemory(
@@ -45,11 +45,13 @@ builder.Services.AddReverseProxy()
             {
                 RouteId = "english-ai-route",
                 ClusterId = "english-ai-cluster",
-                Match = new RouteMatch { Path = "/english/{**catch-all}" },
-                Transforms = new[]
-                {
-                    new Dictionary<string, string> { { "PathRemovePrefix", "/english" } }
-                }
+                Match = new RouteMatch { Path = "/english/{**catch-all}" }
+            },
+            new RouteConfig
+            {
+                RouteId = "english-ai-root",
+                ClusterId = "english-ai-cluster",
+                Match = new RouteMatch { Path = "/english" }
             }
         },
         new[]
@@ -63,7 +65,6 @@ builder.Services.AddReverseProxy()
                 }
             }
         });
-
 
 // 💡 2. アプリケーションのビルド（これもファイル内で絶対に1回だけです）
 var app = builder.Build();
