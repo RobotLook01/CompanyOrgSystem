@@ -28,9 +28,15 @@ COPY --from=build-env /src/CompanyOrgSystem/wwwroot ./wwwroot
 
 RUN printf '#!/bin/bash\n\
 cd /app/english-ai-app\n\
-uvicorn app:app --host 127.0.0.1 --port 8000 &\n\
+streamlit run app2.py --server.port 8000 --server.address 127.0.0.1 --server.baseUrlPath /english --server.enableCORS false --server.enableXsrfProtection false &\n\
 cd /app\n\
 dotnet CompanyOrgSystem.dll\n' > /app/start.sh && chmod +x /app/start.sh
+
+#RUN printf '#!/bin/bash\n\
+#cd /app/english-ai-app\n\
+#uvicorn app:app --host 127.0.0.1 --port 8000 &\n\
+#cd /app\n\
+#dotnet CompanyOrgSystem.dll\n' > /app/start.sh && chmod +x /app/start.sh
 
 ENV ASPNETCORE_URLS=http://+:10000
 ENTRYPOINT ["/app/start.sh"]
